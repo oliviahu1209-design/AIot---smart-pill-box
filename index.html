@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>智慧藥盒控制台</title>
+  <title>智慧藥盒控制台（家人語音守護版）</title>
   <style>
     :root {
       --bg: #F3F5F4;
@@ -17,77 +17,144 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 540px; margin: 0 auto; }
-    h1 { font-size: 1.5rem; text-align: center; margin: 8px 0 16px; color: var(--text); }
-    
-    .status-bar {
-      background: var(--card); border-radius: 16px; padding: 14px 18px;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 16px;
+    .container { max-width: 640px; margin: 0 auto; }
+    h1 { font-size: 1.45rem; text-align: center; margin: 6px 0 14px; }
+
+    .top-panel {
+      background: var(--card); border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px;
     }
-    .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.88rem; }
     .disconnected { background: #E5E7EB; color: #4B5563; }
     .connected { background: #D1FAE5; color: #065F46; }
 
+    .btn-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
     .btn-main {
-      width: 100%; padding: 16px; border: none; border-radius: 16px;
-      font-size: 1.15rem; font-weight: bold; color: white; cursor: pointer;
-      background: var(--ocean); box-shadow: 0 4px 10px rgba(107, 154, 196, 0.3);
-      margin-bottom: 16px; transition: opacity 0.2s;
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: bold; color: white; cursor: pointer;
+      background: var(--ocean); box-shadow: 0 3px 8px rgba(107, 154, 196, 0.25);
     }
-    .btn-main:active { opacity: 0.85; }
-    .btn-save { background: var(--sage); box-shadow: 0 4px 10px rgba(141, 163, 153, 0.3); margin-top: 8px; }
+    .btn-audio { background: var(--sand); color: #3A3224; }
+    .btn-save { background: var(--sage); margin-top: 4px; font-size: 1.1rem; padding: 15px; }
 
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    /* 全域語音設定區（鼓勵 / 錯誤 / 漏吃） */
+    .global-voice-box {
+      background: var(--card); border-radius: 16px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px;
+    }
+    .section-title { font-weight: bold; font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .voice-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 8px 0; border-bottom: 1px dashed #E5E7EB; font-size: 0.9rem;
+    }
+    .voice-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .voice-label { font-weight: bold; min-width: 110px; }
+
+    /* 四格 2x2 卡片 */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+
     .card {
-      background: var(--card); border-radius: 18px; padding: 16px;
+      background: var(--card); border-radius: 18px; padding: 14px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 6px solid var(--sage);
     }
     .card:nth-child(2) { border-top-color: var(--sand); }  /* 右上：第 3 格 */
     .card:nth-child(3) { border-top-color: var(--ocean); } /* 左下：第 2 格 */
     .card:nth-child(4) { border-top-color: var(--rose); }  /* 右下：第 4 格 */
 
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .slot-title { font-size: 1.15rem; font-weight: bold; }
-    .lid-tag { font-size: 0.85rem; padding: 4px 8px; border-radius: 8px; background: #EEF2F1; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .slot-title { font-size: 1.05rem; font-weight: bold; }
+    .lid-tag { font-size: 0.8rem; padding: 3px 8px; border-radius: 8px; background: #EEF2F1; }
     .lid-open { background: #FEE2E2; color: #991B1B; font-weight: bold; }
+    .lid-done { background: #D1FAE5; color: #065F46; font-weight: bold; }
 
-    .time-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
-    input[type="time"] {
-      width: 100%; padding: 10px; font-size: 1.1rem; border: 1.5px solid #D1D5DB;
-      border-radius: 12px; background: #F9FAFB; color: var(--text);
+    input[type="text"], input[type="time"], input[type="number"] {
+      width: 100%; padding: 8px 10px; font-size: 0.95rem; border: 1.5px solid #D1D5DB;
+      border-radius: 10px; background: #F9FAFB; color: var(--text); margin-bottom: 8px;
     }
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem; }
-    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--sage); }
+    .time-enable-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .time-enable-row input[type="time"] { margin-bottom: 0; flex: 1; }
+    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--sage); cursor: pointer; }
 
-    .btn-test {
-      width: 100%; margin-top: 10px; padding: 8px; border: 1.5px solid #D1D5DB;
-      background: white; border-radius: 10px; font-size: 0.9rem; cursor: pointer;
+    /* 錄音控制按鈕列 */
+    .rec-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    .btn-sm {
+      flex: 1; padding: 6px 8px; border: 1px solid #D1D5DB; border-radius: 8px;
+      background: #F9FAFB; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
     }
+    .btn-rec { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; font-weight: bold; }
+    .btn-recording { background: #DC2626; color: white; border-color: #DC2626; animation: pulse 1s infinite; }
+    .btn-has-audio { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
     .log-box {
-      background: var(--card); border-radius: 14px; padding: 12px 16px;
-      font-size: 0.9rem; color: var(--muted); min-height: 48px;
+      background: var(--card); border-radius: 14px; padding: 12px 14px;
+      font-size: 0.9rem; color: var(--text); border-left: 4px solid var(--ocean);
+      margin-top: 12px; line-height: 1.45;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>💊 四格智慧藥盒設定</h1>
+    <h1>💊 四格智慧藥盒（家人語音守護版）</h1>
 
-    <div class="status-bar">
-      <span>連線狀態</span>
-      <span id="bleStatus" class="badge disconnected">尚未連線</span>
+    <div class="top-panel">
+      <div class="status-row">
+        <span>藍牙連線狀態</span>
+        <span id="bleStatus" class="badge disconnected">尚未連線</span>
+      </div>
+      <div class="btn-row">
+        <button class="btn-main" onclick="connectBLE()">🔵 連接智慧藥盒</button>
+        <button id="audioUnlockBtn" class="btn-main btn-audio" onclick="unlockAudio()">🔊 啟用自動語音</button>
+      </div>
     </div>
 
-    <button id="connectBtn" class="btn-main" onclick="connectBLE()">🔵 連接智慧藥盒藍牙</button>
+    <!-- 四格卡片區（依實體空間位置：左上0、右上2、左下1、右下3） -->
+    <div class="grid" id="slotsContainer"></div>
 
-    <div class="grid" id="slotsContainer">
-      <!-- 四格卡片依實體空間位置渲染：左上(0) -> 右上(2) -> 左下(1) -> 右下(3) -->
+    <!-- 家人關懷與防呆語音錄製區 -->
+    <div class="global-voice-box">
+      <div class="section-title">
+        <span>🎙️ 家人關懷與防呆語音（未錄製則自動唸出文字）</span>
+      </div>
+
+      <div class="voice-item">
+        <span class="voice-label">💖 正確服藥鼓勵</span>
+        <div class="rec-bar" style="flex:1;">
+          <button id="rec-btn-ok" class="btn-sm btn-rec" onclick="toggleRecord('ok')">🎙️ 錄製鼓勵</button>
+          <button class="btn-sm" onclick="playEventVoice('ok', 0)">▶️ 試聽</button>
+          <button class="btn-sm" onclick="clearAudio('ok')">🗑️</button>
+        </div>
+      </div>
+
+      <div class="voice-item">
+        <span class="voice-label">⚠️ 開錯藥格提醒</span>
+        <div class="rec-bar" style="flex:1;">
+          <button id="rec-btn-wrong" class="btn-sm btn-rec" onclick="toggleRecord('wrong')">🎙️ 錄製警告</button>
+          <button class="btn-sm" onclick="playEventVoice('wrong', 0)">▶️ 試聽</button>
+          <button class="btn-sm" onclick="clearAudio('wrong')">🗑️</button>
+        </div>
+      </div>
+
+      <div class="voice-item">
+        <span class="voice-label">🚨 漏吃藥提醒</span>
+        <div class="rec-bar" style="flex:1;">
+          <button id="rec-btn-miss" class="btn-sm btn-rec" onclick="toggleRecord('miss')">🎙️ 錄製催促</button>
+          <button class="btn-sm" onclick="playEventVoice('miss', 0)">▶️ 試聽</button>
+          <button class="btn-sm" onclick="clearAudio('miss')">🗑️</button>
+        </div>
+      </div>
+
+      <div class="voice-item" style="margin-top:6px;">
+        <span>⏰ 亮燈超過幾分鐘未開蓋，觸發「漏吃提醒」：</span>
+        <input type="number" id="missMinutes" value="15" min="1" max="120" style="width:75px; margin:0;" />
+      </div>
     </div>
 
-    <button class="btn-main btn-save" onclick="syncAllToESP32()">✅ 同步時間並儲存提醒設定</button>
+    <button class="btn-main btn-save" onclick="syncAllToESP32()">✅ 同步時間、藥品名稱與排程到藥盒</button>
 
-    <div class="log-box" id="logBox">提示：請先點擊上方藍色按鈕連接「SmartPillbox-4Cell」。</div>
+    <div class="log-box" id="logBox">提示：請先點擊「連接智慧藥盒」，並按一下「啟用自動語音」讓手機允許自動播放家人聲音。</div>
   </div>
 
   <script>
@@ -95,17 +162,163 @@
     const CHAR_WRITE_UUID  = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
     const CHAR_NOTIFY_UUID = "828917c1-ea55-4d4a-a66e-fd202cea0645";
 
-    // 硬體索引維持 0:左上, 1:左下, 2:右上, 3:右下
     const slotNames = ["第 1 格 (左上)", "第 2 格 (左下)", "第 3 格 (右上)", "第 4 格 (右下)"];
+    const defaultMeds = ["早餐後血壓藥", "午餐後血糖藥", "晚餐後維他命", "睡前助眠保養"];
     const defaultTimes = ["08:00", "12:30", "18:00", "21:30"];
-
-    // 畫面渲染順序：[左上(0), 右上(2), 左下(1), 右下(3)]
-    const visualOrder = [0, 2, 1, 3];
+    const visualOrder = [0, 2, 1, 3]; // 左上(0) -> 右上(2) -> 左下(1) -> 右下(3)
 
     let bleDevice, writeChar, notifyChar;
+    let db; // IndexedDB 儲存家人錄音檔
+    let mediaRecorder = null;
+    let recordingKey = null;
+    let audioChunks = [];
 
-    // 依照空間對應位置產生四格介面
+    // ================= 1. 初始化 IndexedDB 儲存本機錄音 =================
+    const request = indexedDB.open("PillboxVoiceDB", 1);
+    request.onupgradeneeded = (e) => {
+      db = e.target.result;
+      db.createObjectStore("voices");
+    };
+    request.onsuccess = (e) => {
+      db = e.target.result;
+      refreshAllAudioBadges();
+    };
+
+    function saveVoiceBlob(key, blob) {
+      const tx = db.transaction("voices", "readwrite");
+      tx.objectStore("voices").put(blob, key);
+      tx.oncomplete = () => refreshAllAudioBadges();
+    }
+
+    function getVoiceBlob(key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        const tx = db.transaction("voices", "readonly");
+        const req = tx.objectStore("voices").get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function clearAudio(key) {
+      const tx = db.transaction("voices", "readwrite");
+      tx.objectStore("voices").delete(key);
+      tx.oncomplete = () => {
+        refreshAllAudioBadges();
+        log("🗑️ 已刪除該段錄音，將改用系統語音播報。");
+      };
+    }
+
+    async function refreshAllAudioBadges() {
+      const keys = ["slot_0", "slot_1", "slot_2", "slot_3", "ok", "wrong", "miss"];
+      for (const k of keys) {
+        const blob = await getVoiceBlob(k);
+        const btn = document.getElementById(`rec-btn-${k}`);
+        if (!btn) continue;
+        if (blob) {
+          btn.classList.add("btn-has-audio");
+          btn.innerText = "✅ 已錄音 (重錄)";
+        } else {
+          btn.classList.remove("btn-has-audio");
+          btn.innerText = k.startsWith("slot_") ? "🎙️ 錄製提醒" : "🎙️ 錄製語音";
+        }
+      }
+    }
+
+    // ================= 2. 麥克風錄音功能 =================
+    async function toggleRecord(key) {
+      const btn = document.getElementById(`rec-btn-${key}`);
+
+      // 若正在錄音中 -> 停止並儲存
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.classList.remove("btn-recording");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        recordingKey = key;
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          saveVoiceBlob(recordingKey, blob);
+          stream.getTracks().forEach(t => t.stop());
+          log("✅ 家人語音錄製完成並已儲存！");
+        };
+
+        mediaRecorder.start();
+        btn.classList.add("btn-recording");
+        btn.innerText = "⏹️ 點此停止錄音";
+        log("🎙️ 正在錄音中... 請對著麥克風說話，講完請再按一次按鈕停止。");
+      } catch (err) {
+        alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限（需在 HTTPS 或本機開啟）。");
+      }
+    }
+
+    // ================= 3. 語音播放引擎（優先播真人錄音，無錄音則播報自訂藥名 TTS） =================
+    function unlockAudio() {
+      speakTTS("語音提醒已啟用");
+      const btn = document.getElementById("audioUnlockBtn");
+      btn.style.background = "#D1FAE5";
+      btn.style.color = "#065F46";
+      btn.innerText = "🔊 語音已就緒";
+      log("✅ 手機/電腦自動語音播報已解鎖！");
+    }
+
+    function speakTTS(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-TW';
+        utter.rate = 0.95; // 語速稍慢，長輩聽得更清楚
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    async function playBlobOrFallback(voiceKey, fallbackText) {
+      const blob = await getVoiceBlob(voiceKey);
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.play().catch(() => speakTTS(fallbackText));
+      } else {
+        speakTTS(fallbackText);
+      }
+    }
+
+    async function playEventVoice(type, slotIdx) {
+      const medName = document.getElementById(`med-${slotIdx}`)?.value.trim() || slotNames[slotIdx];
+
+      if (type === "alarm") {
+        // 時間到：播該格家人錄音，或「吃藥時間到了，請打開第X格，服用早餐後血壓藥」
+        const fallback = `吃藥時間到了，請打開${slotNames[slotIdx]}，服用${medName}`;
+        await playBlobOrFallback(`slot_${slotIdx}`, fallback);
+      } else if (type === "ok") {
+        // 正確服藥鼓勵
+        const fallback = `太棒了，您已經按時吃完${medName}，祝您身體健康！`;
+        await playBlobOrFallback("ok", fallback);
+      } else if (type === "wrong") {
+        // 開錯藥盒警告
+        const fallback = `哎呀，開錯格了喔！這一格是${medName}，現在不是這格的吃藥時間，請先蓋起來。`;
+        await playBlobOrFallback("wrong", fallback);
+      } else if (type === "miss") {
+        // 漏吃藥提醒
+        const fallback = `提醒您，剛才的${medName}還沒吃喔，請記得打開亮燈的格子服藥。`;
+        await playBlobOrFallback("miss", fallback);
+      }
+    }
+
+    // ================= 4. 建立四格介面（還原儲存的藥品名稱） =================
     const container = document.getElementById("slotsContainer");
+    const savedMeds = JSON.parse(localStorage.getItem("pillbox_meds") || "null") || defaultMeds;
+
     visualOrder.forEach((i) => {
       container.innerHTML += `
         <div class="card">
@@ -113,33 +326,36 @@
             <span class="slot-title">${slotNames[i]}</span>
             <span id="lid-${i}" class="lid-tag">關蓋中</span>
           </div>
-          <div class="toggle-row">
-            <label for="en-${i}">開啟提醒</label>
-            <input type="checkbox" id="en-${i}" checked />
-          </div>
-          <div class="time-row">
+          <input type="text" id="med-${i}" value="${savedMeds[i]}" placeholder="輸入藥品名稱 (如：早餐後血壓藥)" onchange="saveMedNames()" />
+          <div class="time-enable-row">
             <input type="time" id="time-${i}" value="${defaultTimes[i]}" />
+            <label style="font-size:0.85rem; display:flex; align-items:center; gap:4px;">
+              <input type="checkbox" id="en-${i}" checked />啟用
+            </label>
           </div>
-          <button class="btn-test" onclick="testSingleLed(${i})">💡 測試亮燈 / 熄燈</button>
+          <div class="rec-bar">
+            <button id="rec-btn-slot_${i}" class="btn-sm btn-rec" onclick="toggleRecord('slot_${i}')">🎙️ 錄製提醒</button>
+            <button class="btn-sm" onclick="playEventVoice('alarm', ${i})">▶️ 試聽</button>
+            <button class="btn-sm" onclick="clearAudio('slot_${i}')">🗑️</button>
+          </div>
+          <button class="btn-sm" style="width:100%; margin-top:6px;" onclick="simulateAlarm(${i})">⏰ 模擬此格時間到</button>
         </div>
       `;
     });
+
+    function saveMedNames() {
+      const meds = [0, 1, 2, 3].map(i => document.getElementById(`med-${i}`).value);
+      localStorage.setItem("pillbox_meds", JSON.stringify(meds));
+    }
 
     function log(msg) {
       document.getElementById("logBox").innerText = msg;
     }
 
-    function speak(text) {
-      if ('speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-TW';
-        window.speechSynthesis.speak(utter);
-      }
-    }
-
+    // ================= 5. Web Bluetooth 連線與事件接收 =================
     async function connectBLE() {
       try {
-        log("正在搜尋附近的智慧藥盒...");
+        log("正在搜尋智慧藥盒...");
         bleDevice = await navigator.bluetooth.requestDevice({
           filters: [{ name: "SmartPillbox-4Cell" }],
           optionalServices: [SERVICE_UUID]
@@ -161,12 +377,9 @@
 
         document.getElementById("bleStatus").className = "badge connected";
         document.getElementById("bleStatus").innerText = "已連線";
-        log("✅ 已連上智慧藥盒！系統已自動同步目前時間。");
-        speak("智慧藥盒連線成功");
-
         await syncAllToESP32();
       } catch (err) {
-        log("❌ 連線取消或失敗：" + err.message);
+        log("❌ 連線失敗：" + err.message);
       }
     }
 
@@ -177,23 +390,38 @@
         if (data.lids) {
           data.lids.forEach((isOpen, idx) => {
             const tag = document.getElementById(`lid-${idx}`);
+            const isTaken = data.taken && data.taken[idx] === 1;
             if (isOpen === 1) {
               tag.innerText = "⚠️ 已開蓋";
               tag.className = "lid-tag lid-open";
+            } else if (isTaken) {
+              tag.innerText = "✅ 已服藥";
+              tag.className = "lid-tag lid-done";
             } else {
               tag.innerText = "關蓋中";
               tag.className = "lid-tag";
             }
           });
         }
-        if (data.event === "lid_open") {
-          log(`📦 偵測到「${slotNames[data.slot]}」已打開！`);
-        } else if (data.event === "alarm_on") {
-          log(`⏰ 服藥時間到！「${slotNames[data.slot]}」指示燈已亮起。`);
-          speak(`服藥時間到了，請打開${slotNames[data.slot]}吃藥`);
+
+        const idx = data.slot;
+        const medName = idx >= 0 ? (document.getElementById(`med-${idx}`)?.value || slotNames[idx]) : "";
+
+        if (data.event === "alarm_on") {
+          log(`⏰ 時間到！【${slotNames[idx]} - ${medName}】亮燈提醒中...`);
+          playEventVoice("alarm", idx);
+        } else if (data.event === "taken_ok") {
+          log(`💖 太棒了！【${slotNames[idx]} - ${medName}】已完成服藥！`);
+          playEventVoice("ok", idx);
+        } else if (data.event === "wrong_slot") {
+          log(`⚠️ 警告：誤開了【${slotNames[idx]} - ${medName}】，已發出錯誤提醒！`);
+          playEventVoice("wrong", idx);
+        } else if (data.event === "missed_dose") {
+          log(`🚨 漏吃提醒：【${slotNames[idx]} - ${medName}】超時仍未打開服藥！`);
+          playEventVoice("miss", idx);
         }
       } catch (e) {
-        console.error("解析通知失敗", e);
+        console.error(e);
       }
     }
 
@@ -206,25 +434,26 @@
       await writeChar.writeValue(encoder.encode(JSON.stringify(obj)));
     }
 
-    // 同步現在時間 + 四格排程（依硬體索引 0, 1, 2, 3 打包送給 ESP32）
     async function syncAllToESP32() {
+      saveMedNames();
       const schedules = [];
       for (let i = 0; i < 4; i++) {
         const en = document.getElementById(`en-${i}`).checked;
         const [h, m] = document.getElementById(`time-${i}`).value.split(":").map(Number);
         schedules.push({ en, h, m });
       }
-      const payload = {
+      const missMin = parseInt(document.getElementById("missMinutes").value) || 15;
+      await sendJSON({
         epoch: Math.floor(Date.now() / 1000),
+        missMin: missMin,
         schedules: schedules
-      };
-      await sendJSON(payload);
-      log("✅ 已將目前時間與四格提醒排程寫入藥盒！");
+      });
+      log("✅ 已同步目前時間、藥品名稱與四格排程到藥盒！");
     }
 
-    async function testSingleLed(idx) {
-      await sendJSON({ testLed: idx });
-      log(`💡 已送出「${slotNames[idx]}」LED 切換測試指令。`);
+    // 模擬某格鬧鐘時間到（方便現場直接展示完整流程：亮燈 -> 播報 -> 開對格鼓勵 / 開錯格警告）
+    async function simulateAlarm(idx) {
+      await sendJSON({ simEvent: "alarm_on", slot: idx });
     }
   </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>智慧藥盒控制台（家人語音守護版）</title>
   <style>
     :root {
@@ -16,88 +16,96 @@
       --muted: #6E7875;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 640px; margin: 0 auto; }
-    h1 { font-size: 1.45rem; text-align: center; margin: 6px 0 14px; }
+    body { margin: 0; padding: 10px 10px 24px; background: var(--bg); color: var(--text); }
+    .container { max-width: 520px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; text-align: center; margin: 4px 0 10px; letter-spacing: 0.5px; }
 
+    /* 頂部連線與語音解鎖面板 */
     .top-panel {
-      background: var(--card); border-radius: 16px; padding: 14px 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px;
+      background: var(--card); border-radius: 14px; padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 10px;
     }
-    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .badge { padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.88rem; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.88rem; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; }
     .disconnected { background: #E5E7EB; color: #4B5563; }
     .connected { background: #D1FAE5; color: #065F46; }
 
-    .btn-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; }
+    .btn-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; }
     .btn-main {
-      width: 100%; padding: 13px; border: none; border-radius: 14px;
-      font-size: 1rem; font-weight: bold; color: white; cursor: pointer;
-      background: var(--ocean); box-shadow: 0 3px 8px rgba(107, 154, 196, 0.25);
+      width: 100%; padding: 11px 8px; border: none; border-radius: 12px;
+      font-size: 0.92rem; font-weight: bold; color: white; cursor: pointer;
+      background: var(--ocean); box-shadow: 0 2px 6px rgba(107, 154, 196, 0.25);
     }
     .btn-audio { background: var(--sand); color: #3A3224; }
-    .btn-save { background: var(--sage); margin-top: 4px; font-size: 1.1rem; padding: 15px; }
-
-    /* 全域語音設定區（鼓勵 / 錯誤 / 漏吃） */
-    .global-voice-box {
-      background: var(--card); border-radius: 16px; padding: 14px 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px;
+    .btn-save {
+      background: var(--sage); font-size: 1rem; padding: 13px;
+      box-shadow: 0 3px 8px rgba(141, 163, 153, 0.3);
     }
-    .section-title { font-weight: bold; font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .voice-item {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 6px; padding: 8px 0; border-bottom: 1px dashed #E5E7EB; font-size: 0.9rem;
-    }
-    .voice-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .voice-label { font-weight: bold; min-width: 110px; }
 
-    /* 四格 2x2 卡片 */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+    /* 四格 2x2 卡片（手機直向也強制維持 2 欄對應實體藥盒四角） */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
 
     .card {
-      background: var(--card); border-radius: 18px; padding: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 6px solid var(--sage);
+      background: var(--card); border-radius: 14px; padding: 10px 9px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-top: 5px solid var(--sage);
+      display: flex; flex-direction: column; justify-content: space-between;
     }
     .card:nth-child(2) { border-top-color: var(--sand); }  /* 右上：第 3 格 */
     .card:nth-child(3) { border-top-color: var(--ocean); } /* 左下：第 2 格 */
     .card:nth-child(4) { border-top-color: var(--rose); }  /* 右下：第 4 格 */
 
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .slot-title { font-size: 1.05rem; font-weight: bold; }
-    .lid-tag { font-size: 0.8rem; padding: 3px 8px; border-radius: 8px; background: #EEF2F1; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; }
+    .slot-title { font-size: 0.9rem; font-weight: bold; white-space: nowrap; }
+    .lid-tag { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: #EEF2F1; white-space: nowrap; }
     .lid-open { background: #FEE2E2; color: #991B1B; font-weight: bold; }
     .lid-done { background: #D1FAE5; color: #065F46; font-weight: bold; }
 
     input[type="text"], input[type="time"], input[type="number"] {
-      width: 100%; padding: 8px 10px; font-size: 0.95rem; border: 1.5px solid #D1D5DB;
-      border-radius: 10px; background: #F9FAFB; color: var(--text); margin-bottom: 8px;
+      width: 100%; padding: 6px 7px; font-size: 0.85rem; border: 1.5px solid #D1D5DB;
+      border-radius: 8px; background: #F9FAFB; color: var(--text); margin-bottom: 6px;
     }
-    .time-enable-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .time-enable-row input[type="time"] { margin-bottom: 0; flex: 1; }
-    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--sage); cursor: pointer; }
+    .time-enable-row { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; }
+    .time-enable-row input[type="time"] { margin-bottom: 0; flex: 1; min-width: 0; padding: 5px 4px; font-size: 0.85rem; }
+    .chk-label { font-size: 0.78rem; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--sage); margin: 0; }
 
-    /* 錄音控制按鈕列 */
-    .rec-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+    /* 緊湊型錄音按鈕列 */
+    .rec-bar { display: flex; gap: 4px; margin-bottom: 5px; }
     .btn-sm {
-      flex: 1; padding: 6px 8px; border: 1px solid #D1D5DB; border-radius: 8px;
-      background: #F9FAFB; font-size: 0.82rem; cursor: pointer; white-space: nowrap;
+      padding: 6px 4px; border: 1px solid #D1D5DB; border-radius: 7px;
+      background: #F9FAFB; font-size: 0.78rem; cursor: pointer; text-align: center;
     }
-    .btn-rec { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; font-weight: bold; }
+    .btn-rec { flex: 1; background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-icon { width: 30px; flex-shrink: 0; }
     .btn-recording { background: #DC2626; color: white; border-color: #DC2626; animation: pulse 1s infinite; }
     .btn-has-audio { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    .btn-sim { width: 100%; background: #F3F4F6; color: #374151; font-size: 0.78rem; padding: 5px; }
+
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 
+    /* 家人關懷與防呆語音設定區 */
+    .global-voice-box {
+      background: var(--card); border-radius: 14px; padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 10px;
+    }
+    .section-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; }
+    .voice-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 6px 0; border-bottom: 1px dashed #E5E7EB; font-size: 0.84rem;
+    }
+    .voice-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .voice-label { font-weight: bold; white-space: nowrap; }
+
     .log-box {
-      background: var(--card); border-radius: 14px; padding: 12px 14px;
-      font-size: 0.9rem; color: var(--text); border-left: 4px solid var(--ocean);
-      margin-top: 12px; line-height: 1.45;
+      background: var(--card); border-radius: 12px; padding: 10px 12px;
+      font-size: 0.84rem; color: var(--text); border-left: 4px solid var(--ocean);
+      margin-top: 10px; line-height: 1.4;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>💊 四格智慧藥盒（家人語音守護版）</h1>
+    <h1>💊 四格智慧藥盒（家人語音版）</h1>
 
     <div class="top-panel">
       <div class="status-row">
@@ -106,55 +114,53 @@
       </div>
       <div class="btn-row">
         <button class="btn-main" onclick="connectBLE()">🔵 連接智慧藥盒</button>
-        <button id="audioUnlockBtn" class="btn-main btn-audio" onclick="unlockAudio()">🔊 啟用自動語音</button>
+        <button id="audioUnlockBtn" class="btn-main btn-audio" onclick="unlockAudio()">🔊 啟用語音+防休眠</button>
       </div>
     </div>
 
-    <!-- 四格卡片區（依實體空間位置：左上0、右上2、左下1、右下3） -->
+    <!-- 四格 2x2 卡片區（手機直向亦維持：左上0、右上2、左下1、右下3） -->
     <div class="grid" id="slotsContainer"></div>
 
     <!-- 家人關懷與防呆語音錄製區 -->
     <div class="global-voice-box">
-      <div class="section-title">
-        <span>🎙️ 家人關懷與防呆語音（未錄製則自動唸出文字）</span>
-      </div>
+      <div class="section-title">🎙️ 家人關懷與防呆語音（未錄音則自動唸文字）</div>
 
       <div class="voice-item">
         <span class="voice-label">💖 正確服藥鼓勵</span>
-        <div class="rec-bar" style="flex:1;">
+        <div class="rec-bar" style="flex:1; margin:0;">
           <button id="rec-btn-ok" class="btn-sm btn-rec" onclick="toggleRecord('ok')">🎙️ 錄製鼓勵</button>
-          <button class="btn-sm" onclick="playEventVoice('ok', 0)">▶️ 試聽</button>
-          <button class="btn-sm" onclick="clearAudio('ok')">🗑️</button>
+          <button class="btn-sm btn-icon" onclick="playEventVoice('ok', 0)">▶️</button>
+          <button class="btn-sm btn-icon" onclick="clearAudio('ok')">🗑️</button>
         </div>
       </div>
 
       <div class="voice-item">
         <span class="voice-label">⚠️ 開錯藥格提醒</span>
-        <div class="rec-bar" style="flex:1;">
+        <div class="rec-bar" style="flex:1; margin:0;">
           <button id="rec-btn-wrong" class="btn-sm btn-rec" onclick="toggleRecord('wrong')">🎙️ 錄製警告</button>
-          <button class="btn-sm" onclick="playEventVoice('wrong', 0)">▶️ 試聽</button>
-          <button class="btn-sm" onclick="clearAudio('wrong')">🗑️</button>
+          <button class="btn-sm btn-icon" onclick="playEventVoice('wrong', 0)">▶️</button>
+          <button class="btn-sm btn-icon" onclick="clearAudio('wrong')">🗑️</button>
         </div>
       </div>
 
       <div class="voice-item">
         <span class="voice-label">🚨 漏吃藥提醒</span>
-        <div class="rec-bar" style="flex:1;">
+        <div class="rec-bar" style="flex:1; margin:0;">
           <button id="rec-btn-miss" class="btn-sm btn-rec" onclick="toggleRecord('miss')">🎙️ 錄製催促</button>
-          <button class="btn-sm" onclick="playEventVoice('miss', 0)">▶️ 試聽</button>
-          <button class="btn-sm" onclick="clearAudio('miss')">🗑️</button>
+          <button class="btn-sm btn-icon" onclick="playEventVoice('miss', 0)">▶️</button>
+          <button class="btn-sm btn-icon" onclick="clearAudio('miss')">🗑️</button>
         </div>
       </div>
 
-      <div class="voice-item" style="margin-top:6px;">
-        <span>⏰ 亮燈超過幾分鐘未開蓋，觸發「漏吃提醒」：</span>
-        <input type="number" id="missMinutes" value="15" min="1" max="120" style="width:75px; margin:0;" />
+      <div class="voice-item" style="margin-top:4px;">
+        <span>⏰ 亮燈超時未開蓋（分鐘）觸發漏吃：</span>
+        <input type="number" id="missMinutes" value="15" min="1" max="120" style="width:64px; margin:0; text-align:center;" />
       </div>
     </div>
 
-    <button class="btn-main btn-save" onclick="syncAllToESP32()">✅ 同步時間、藥品名稱與排程到藥盒</button>
+    <button class="btn-main btn-save" onclick="syncAllToESP32()">✅ 同步時間與四格排程到藥盒</button>
 
-    <div class="log-box" id="logBox">提示：請先點擊「連接智慧藥盒」，並按一下「啟用自動語音」讓手機允許自動播放家人聲音。</div>
+    <div class="log-box" id="logBox">提示：請先按「連接智慧藥盒」，並點「啟用語音+防休眠」保持螢幕恆亮以自動播報。</div>
   </div>
 
   <script>
@@ -162,16 +168,17 @@
     const CHAR_WRITE_UUID  = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
     const CHAR_NOTIFY_UUID = "828917c1-ea55-4d4a-a66e-fd202cea0645";
 
-    const slotNames = ["第 1 格 (左上)", "第 2 格 (左下)", "第 3 格 (右上)", "第 4 格 (右下)"];
+    const slotNames = ["第1格(左上)", "第2格(左下)", "第3格(右上)", "第4格(右下)"];
     const defaultMeds = ["早餐後血壓藥", "午餐後血糖藥", "晚餐後維他命", "睡前助眠保養"];
     const defaultTimes = ["08:00", "12:30", "18:00", "21:30"];
     const visualOrder = [0, 2, 1, 3]; // 左上(0) -> 右上(2) -> 左下(1) -> 右下(3)
 
     let bleDevice, writeChar, notifyChar;
-    let db; // IndexedDB 儲存家人錄音檔
+    let db;
     let mediaRecorder = null;
     let recordingKey = null;
     let audioChunks = [];
+    let wakeLock = null;
 
     // ================= 1. 初始化 IndexedDB 儲存本機錄音 =================
     const request = indexedDB.open("PillboxVoiceDB", 1);
@@ -217,10 +224,10 @@
         if (!btn) continue;
         if (blob) {
           btn.classList.add("btn-has-audio");
-          btn.innerText = "✅ 已錄音 (重錄)";
+          btn.innerText = "✅ 已錄(重錄)";
         } else {
           btn.classList.remove("btn-has-audio");
-          btn.innerText = k.startsWith("slot_") ? "🎙️ 錄製提醒" : "🎙️ 錄製語音";
+          btn.innerText = k.startsWith("slot_") ? "🎙️ 錄提醒" : "🎙️ 錄製語音";
         }
       }
     }
@@ -228,8 +235,6 @@
     // ================= 2. 麥克風錄音功能 =================
     async function toggleRecord(key) {
       const btn = document.getElementById(`rec-btn-${key}`);
-
-      // 若正在錄音中 -> 停止並儲存
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
         btn.classList.remove("btn-recording");
@@ -255,21 +260,32 @@
 
         mediaRecorder.start();
         btn.classList.add("btn-recording");
-        btn.innerText = "⏹️ 點此停止錄音";
-        log("🎙️ 正在錄音中... 請對著麥克風說話，講完請再按一次按鈕停止。");
+        btn.innerText = "⏹️ 停止";
+        log("🎙️ 正在錄音中... 講完請再按一次「⏹️ 停止」。");
       } catch (err) {
-        alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限（需在 HTTPS 或本機開啟）。");
+        alert("無法開啟麥克風，請確認瀏覽器已允許麥克風權限。");
       }
     }
 
-    // ================= 3. 語音播放引擎（優先播真人錄音，無錄音則播報自訂藥名 TTS） =================
-    function unlockAudio() {
-      speakTTS("語音提醒已啟用");
+    // ================= 3. 語音播放引擎 + 螢幕防休眠鎖 =================
+    async function unlockAudio() {
+      speakTTS("語音提醒與螢幕防休眠已啟用");
       const btn = document.getElementById("audioUnlockBtn");
       btn.style.background = "#D1FAE5";
       btn.style.color = "#065F46";
-      btn.innerText = "🔊 語音已就緒";
-      log("✅ 手機/電腦自動語音播報已解鎖！");
+      btn.innerText = "🔊 已就緒(恆亮)";
+
+      // 申請螢幕保持恆亮 (Wake Lock API)
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          log("✅ 語音已解鎖，且已開啟螢幕防休眠模式！");
+        } else {
+          log("✅ 語音已解鎖！（此瀏覽器不支援自動防休眠，建議將手機設定為永不鎖屏）");
+        }
+      } catch (e) {
+        log("✅ 語音已解鎖！");
+      }
     }
 
     function speakTTS(text) {
@@ -277,7 +293,7 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'zh-TW';
-        utter.rate = 0.95; // 語速稍慢，長輩聽得更清楚
+        utter.rate = 0.95;
         window.speechSynthesis.speak(utter);
       }
     }
@@ -297,48 +313,48 @@
       const medName = document.getElementById(`med-${slotIdx}`)?.value.trim() || slotNames[slotIdx];
 
       if (type === "alarm") {
-        // 時間到：播該格家人錄音，或「吃藥時間到了，請打開第X格，服用早餐後血壓藥」
         const fallback = `吃藥時間到了，請打開${slotNames[slotIdx]}，服用${medName}`;
         await playBlobOrFallback(`slot_${slotIdx}`, fallback);
       } else if (type === "ok") {
-        // 正確服藥鼓勵
         const fallback = `太棒了，您已經按時吃完${medName}，祝您身體健康！`;
         await playBlobOrFallback("ok", fallback);
       } else if (type === "wrong") {
-        // 開錯藥盒警告
         const fallback = `哎呀，開錯格了喔！這一格是${medName}，現在不是這格的吃藥時間，請先蓋起來。`;
         await playBlobOrFallback("wrong", fallback);
       } else if (type === "miss") {
-        // 漏吃藥提醒
         const fallback = `提醒您，剛才的${medName}還沒吃喔，請記得打開亮燈的格子服藥。`;
         await playBlobOrFallback("miss", fallback);
       }
     }
 
-    // ================= 4. 建立四格介面（還原儲存的藥品名稱） =================
+    // ================= 4. 建立四格 2x2 介面 =================
     const container = document.getElementById("slotsContainer");
     const savedMeds = JSON.parse(localStorage.getItem("pillbox_meds") || "null") || defaultMeds;
 
     visualOrder.forEach((i) => {
       container.innerHTML += `
         <div class="card">
-          <div class="card-header">
-            <span class="slot-title">${slotNames[i]}</span>
-            <span id="lid-${i}" class="lid-tag">關蓋中</span>
+          <div>
+            <div class="card-header">
+              <span class="slot-title">${slotNames[i]}</span>
+              <span id="lid-${i}" class="lid-tag">關蓋中</span>
+            </div>
+            <input type="text" id="med-${i}" value="${savedMeds[i]}" placeholder="輸入藥品名稱" onchange="saveMedNames()" />
+            <div class="time-enable-row">
+              <input type="time" id="time-${i}" value="${defaultTimes[i]}" />
+              <label class="chk-label">
+                <input type="checkbox" id="en-${i}" checked />啟用
+              </label>
+            </div>
           </div>
-          <input type="text" id="med-${i}" value="${savedMeds[i]}" placeholder="輸入藥品名稱 (如：早餐後血壓藥)" onchange="saveMedNames()" />
-          <div class="time-enable-row">
-            <input type="time" id="time-${i}" value="${defaultTimes[i]}" />
-            <label style="font-size:0.85rem; display:flex; align-items:center; gap:4px;">
-              <input type="checkbox" id="en-${i}" checked />啟用
-            </label>
+          <div>
+            <div class="rec-bar">
+              <button id="rec-btn-slot_${i}" class="btn-sm btn-rec" onclick="toggleRecord('slot_${i}')">🎙️ 錄提醒</button>
+              <button class="btn-sm btn-icon" onclick="playEventVoice('alarm', ${i})">▶️</button>
+              <button class="btn-sm btn-icon" onclick="clearAudio('slot_${i}')">🗑️</button>
+            </div>
+            <button class="btn-sm btn-sim" onclick="simulateAlarm(${i})">⏰ 模擬時間到</button>
           </div>
-          <div class="rec-bar">
-            <button id="rec-btn-slot_${i}" class="btn-sm btn-rec" onclick="toggleRecord('slot_${i}')">🎙️ 錄製提醒</button>
-            <button class="btn-sm" onclick="playEventVoice('alarm', ${i})">▶️ 試聽</button>
-            <button class="btn-sm" onclick="clearAudio('slot_${i}')">🗑️</button>
-          </div>
-          <button class="btn-sm" style="width:100%; margin-top:6px;" onclick="simulateAlarm(${i})">⏰ 模擬此格時間到</button>
         </div>
       `;
     });
@@ -451,7 +467,6 @@
       log("✅ 已同步目前時間、藥品名稱與四格排程到藥盒！");
     }
 
-    // 模擬某格鬧鐘時間到（方便現場直接展示完整流程：亮燈 -> 播報 -> 開對格鼓勵 / 開錯格警告）
     async function simulateAlarm(idx) {
       await sendJSON({ simEvent: "alarm_on", slot: idx });
     }

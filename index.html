@@ -6,40 +6,40 @@
   <title>智慧藥盒控制台（家人語音守護版）</title>
   <style>
     :root {
-      --bg: #F3F5F4;
+      --bg: #E4F1EE;        /* 淺湖水綠底色 */
       --card: #FFFFFF;
-      --sage: #8DA399;      /* 莫蘭迪綠 */
-      --ocean: #6B9AC4;     /* 海水藍 */
+      --sage: #6B9E94;      /* 湖水深綠 */
+      --ocean: #5B8FB9;     /* 海水藍 */
       --sand: #D9C5A0;      /* 莫蘭迪黃 */
       --rose: #C98A8A;      /* 莫蘭迪粉 */
-      --text: #2F3634;
-      --muted: #6E7875;
+      --text: #243835;      /* 深青灰文字 */
+      --muted: #5F7571;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 10px 10px 24px; background: var(--bg); color: var(--text); }
     .container { max-width: 520px; margin: 0 auto; }
-    h1 { font-size: 1.25rem; text-align: center; margin: 4px 0 10px; letter-spacing: 0.5px; }
+    h1 { font-size: 1.25rem; text-align: center; margin: 4px 0 10px; letter-spacing: 0.5px; color: #1E3330; }
 
     /* 頂部連線與語音解鎖面板 */
     .top-panel {
       background: var(--card); border-radius: 14px; padding: 10px 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(36, 56, 53, 0.07); margin-bottom: 10px;
     }
     .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.88rem; }
     .badge { padding: 3px 10px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; }
-    .disconnected { background: #E5E7EB; color: #4B5563; }
+    .disconnected { background: #E6ECEB; color: #526663; }
     .connected { background: #D1FAE5; color: #065F46; }
 
     .btn-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; }
     .btn-main {
       width: 100%; padding: 11px 8px; border: none; border-radius: 12px;
       font-size: 0.92rem; font-weight: bold; color: white; cursor: pointer;
-      background: var(--ocean); box-shadow: 0 2px 6px rgba(107, 154, 196, 0.25);
+      background: var(--ocean); box-shadow: 0 2px 6px rgba(91, 143, 185, 0.28);
     }
     .btn-audio { background: var(--sand); color: #3A3224; }
     .btn-save {
       background: var(--sage); font-size: 1rem; padding: 13px;
-      box-shadow: 0 3px 8px rgba(141, 163, 153, 0.3);
+      box-shadow: 0 3px 8px rgba(107, 158, 148, 0.32);
     }
 
     /* 四格 2x2 卡片（手機直向也強制維持 2 欄對應實體藥盒四角） */
@@ -47,7 +47,7 @@
 
     .card {
       background: var(--card); border-radius: 14px; padding: 10px 9px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-top: 5px solid var(--sage);
+      box-shadow: 0 2px 8px rgba(36, 56, 53, 0.07); border-top: 5px solid var(--sage);
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .card:nth-child(2) { border-top-color: var(--sand); }  /* 右上：第 3 格 */
@@ -56,13 +56,13 @@
 
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; }
     .slot-title { font-size: 0.9rem; font-weight: bold; white-space: nowrap; }
-    .lid-tag { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: #EEF2F1; white-space: nowrap; }
+    .lid-tag { font-size: 0.72rem; padding: 2px 6px; border-radius: 6px; background: #EAF2F0; color: #3B524E; white-space: nowrap; }
     .lid-open { background: #FEE2E2; color: #991B1B; font-weight: bold; }
     .lid-done { background: #D1FAE5; color: #065F46; font-weight: bold; }
 
     input[type="text"], input[type="time"], input[type="number"] {
-      width: 100%; padding: 6px 7px; font-size: 0.85rem; border: 1.5px solid #D1D5DB;
-      border-radius: 8px; background: #F9FAFB; color: var(--text); margin-bottom: 6px;
+      width: 100%; padding: 6px 7px; font-size: 0.85rem; border: 1.5px solid #CBE0DC;
+      border-radius: 8px; background: #F7FBFA; color: var(--text); margin-bottom: 6px;
     }
     .time-enable-row { display: flex; gap: 5px; align-items: center; margin-bottom: 6px; }
     .time-enable-row input[type="time"] { margin-bottom: 0; flex: 1; min-width: 0; padding: 5px 4px; font-size: 0.85rem; }
@@ -72,33 +72,34 @@
     /* 緊湊型錄音按鈕列 */
     .rec-bar { display: flex; gap: 4px; margin-bottom: 5px; }
     .btn-sm {
-      padding: 6px 4px; border: 1px solid #D1D5DB; border-radius: 7px;
-      background: #F9FAFB; font-size: 0.78rem; cursor: pointer; text-align: center;
+      padding: 6px 4px; border: 1px solid #CBE0DC; border-radius: 7px;
+      background: #F7FBFA; font-size: 0.78rem; cursor: pointer; text-align: center; color: var(--text);
     }
     .btn-rec { flex: 1; background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .btn-icon { width: 30px; flex-shrink: 0; }
     .btn-recording { background: #DC2626; color: white; border-color: #DC2626; animation: pulse 1s infinite; }
     .btn-has-audio { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
-    .btn-sim { width: 100%; background: #F3F4F6; color: #374151; font-size: 0.78rem; padding: 5px; }
+    .btn-sim { width: 100%; background: #EDF5F3; border-color: #CBE0DC; color: #2F4844; font-size: 0.78rem; padding: 5px; }
 
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 
     /* 家人關懷與防呆語音設定區 */
     .global-voice-box {
       background: var(--card); border-radius: 14px; padding: 10px 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(36, 56, 53, 0.07); margin-bottom: 10px;
     }
     .section-title { font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; }
     .voice-item {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 6px; padding: 6px 0; border-bottom: 1px dashed #E5E7EB; font-size: 0.84rem;
+      gap: 6px; padding: 6px 0; border-bottom: 1px dashed #D6E6E3; font-size: 0.84rem;
     }
     .voice-item:last-child { border-bottom: none; padding-bottom: 0; }
     .voice-label { font-weight: bold; white-space: nowrap; }
 
     .log-box {
       background: var(--card); border-radius: 12px; padding: 10px 12px;
-      font-size: 0.84rem; color: var(--text); border-left: 4px solid var(--ocean);
+      font-size: 0.84rem; color: var(--text); border-left: 4px solid var(--sage);
+      box-shadow: 0 2px 8px rgba(36, 56, 53, 0.07);
       margin-top: 10px; line-height: 1.4;
     }
   </style>
@@ -275,7 +276,6 @@
       btn.style.color = "#065F46";
       btn.innerText = "🔊 已就緒(恆亮)";
 
-      // 申請螢幕保持恆亮 (Wake Lock API)
       try {
         if ('wakeLock' in navigator) {
           wakeLock = await navigator.wakeLock.request('screen');
